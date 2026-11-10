@@ -1,0 +1,10 @@
+{
+  "name": "ivrmpi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Homeowners key the ID from their letter; the line matches them to the record and the agent sees it before saying hello.",
+  "scripts": {
+    "dev": "node init && python3 -m http.server 4321",
+    "deploy": "vercel --prod"
+  }
+}

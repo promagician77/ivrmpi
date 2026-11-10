@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Caller Match IVR</title>
+<meta name="description" content="Homeowners key the ID from their letter; the line matches them to the record and the agent sees it before saying hello.">
+<style>:root{color-scheme:light dark}*,*::before,*::after{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}img,svg,video{max-width:100%;height:auto}button,input,select,textarea{font:inherit;color:inherit}table{border-collapse:collapse}[hidden]{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#f3f2ed; --panel:#ffffff; --panel2:#faf9f5; --ink:#17191c; --mut:#5f666d; --faint:#8a9097;
+  --line:#dddad1; --line2:#ebe8e0;
+  --ok:#1f6b45; --okbg:#e4f0e9; --warn:#9a5d10; --warnbg:#f6ecdc; --bad:#a8332c; --badbg:#f7e6e4;
+  --key:#ffffff; --keyhi:#eeece5; --accent:#1f4f7a; --accentbg:#e5edf5;
+  --sans:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#101214; --panel:#181b1e; --panel2:#1d2024; --ink:#e8e6e1; --mut:#a4a9af; --faint:#7c838a;
+  --line:#2c3135; --line2:#24282c;
+  --ok:#62c48f; --okbg:#15261d; --warn:#e0a24f; --warnbg:#2a2113; --bad:#e2706a; --badbg:#2a1716;
+  --key:#202428; --keyhi:#2a2f34; --accent:#8bb8e8; --accentbg:#16222e; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#101214; --panel:#181b1e; --panel2:#1d2024; --ink:#e8e6e1; --mut:#a4a9af; --faint:#7c838a;
+  --line:#2c3135; --line2:#24282c;
+  --ok:#62c48f; --okbg:#15261d; --warn:#e0a24f; --warnbg:#2a2113; --bad:#e2706a; --badbg:#2a1716;
+  --key:#202428; --keyhi:#2a2f34; --accent:#8bb8e8; --accentbg:#16222e; color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:20px 48px}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:22px;line-height:1.25;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:16px;margin:0 0 10px;text-wrap:balance}
+h3{font-size:12px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:600}
+p{margin:0 0 10px;max-width:68ch}
+.mono{font-family:var(--mono)}
+.mut{color:var(--mut)} .faint{color:var(--faint)}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.sub{color:var(--mut);font-size:13.5px}
+nav{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);margin:0 0 18px;padding-bottom:10px}
+nav a{font:500 13.5px var(--sans);color:var(--mut);text-decoration:none;padding:7px 12px;border-radius:6px;border:1px solid transparent}
+nav a[aria-current="page"]{color:var(--ink);background:var(--panel);border-color:var(--line)}
+nav a:hover{color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.grid3{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,340px);gap:14px;align-items:start}
+@media (max-width:980px){.grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .agentcol{grid-column:1 / -1}}
+@media (max-width:640px){.grid3{grid-template-columns:minmax(0,1fr)}}
+
+/* letters */
+.letters{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.letter{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line2);background:var(--panel2);border-radius:8px;padding:8px 10px;font-size:13px}
+.letter b{font-weight:600}
+.letter .id{font-family:var(--mono);font-size:13px;letter-spacing:.04em}
+.letter button{font:500 12px var(--sans);border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:4px 8px;cursor:pointer;white-space:nowrap}
+.tries{display:flex;flex-wrap:wrap;gap:6px}
+.tries button{font:500 12px var(--sans);border:1px dashed var(--line);background:transparent;color:var(--mut);border-radius:6px;padding:5px 8px;cursor:pointer}
+
+/* phone */
+.screen{font-family:var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:12px 0 10px;min-height:62px}
+.screen .lbl{font:600 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.screen .val{font-size:22px;letter-spacing:.12em;min-height:30px;word-break:break-all}
+.keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.keypad button{font:500 20px var(--mono);height:52px;border-radius:10px;border:1px solid var(--line);background:var(--key);color:var(--ink);cursor:pointer}
+.keypad button small{display:block;font:500 9px var(--sans);letter-spacing:.12em;color:var(--faint);margin-top:-4px}
+.keypad button:active{background:var(--keyhi)}
+.keypad button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{font:600 13.5px var(--sans);border-radius:8px;padding:9px 14px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* transcript */
+.log{display:flex;flex-direction:column;gap:8px;max-height:560px;overflow:auto;padding-right:2px}
+.line{border-radius:8px;padding:9px 11px;font-size:14px;border:1px solid var(--line2);background:var(--panel2)}
+.line .who{font:600 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);display:flex;justify-content:space-between;gap:8px}
+.line.ivr{border-left:3px solid var(--accent)}
+.line.caller{border-left:3px solid var(--faint);font-family:var(--mono);font-size:13px}
+.line.sys{background:transparent;border-style:dashed;font-size:12.5px;color:var(--mut)}
+.line.miss{border-left:3px solid var(--bad)}
+.line.good{border-left:3px solid var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stat{border:1px solid var(--line2);border-radius:8px;padding:8px 10px;background:var(--panel2);min-width:0}
+.stat .k{font:600 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.stat .v{font:600 20px var(--mono)}
+.stat .v.bad{color:var(--bad)}
+
+/* agent */
+.agent .state{display:inline-block;font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:5px;margin-bottom:10px}
+.state.idle{background:var(--panel2);color:var(--mut);border:1px solid var(--line)}
+.state.menu{background:var(--accentbg);color:var(--accent)}
+.state.ok{background:var(--okbg);color:var(--ok)}
+.state.warn{background:var(--warnbg);color:var(--warn)}
+dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+dt{font:600 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+dd{margin:0;font-size:14.5px}
+dd.big{font:600 20px var(--mono)}
+.note{border-radius:8px;padding:9px 11px;font-size:13.5px;margin-top:12px}
+.note.ok{background:var(--okbg);color:var(--ok)}
+.note.warn{background:var(--warnbg);color:var(--warn)}
+.cb{margin-top:14px;border-top:1px solid var(--line2);padding-top:12px}
+.cb li{font-family:var(--mono);font-size:13px}
+
+/* odds */
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+label.f{display:block;font:600 12px var(--sans);color:var(--mut);margin:12px 0 6px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=text]{font:500 18px var(--mono);letter-spacing:.1em;width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.big{font:600 34px var(--mono);line-height:1.1}
+.verdict{font:600 14px var(--sans);margin-top:6px}
+.c-bad{color:var(--bad)} .c-warn{color:var(--warn)} .c-ok{color:var(--ok)}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+th{font:600 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+td.n{font-family:var(--mono);text-align:right} th.n{text-align:right}
+
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:860px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.flow{grid-template-columns:minmax(0,1fr)}}
+.step{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel);min-width:0}
+.step .n{font:600 11px var(--mono);color:var(--faint)}
+.step h4{margin:2px 0 6px;font-size:15px}
+.step p{font-size:13.5px;color:var(--mut);margin:0}
+.step.okb{background:var(--okbg);border-color:var(--ok)}
+.fail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+@media (max-width:640px){.fail{grid-template-columns:minmax(0,1fr)}}
+.fail .step{background:var(--badbg);border-color:var(--bad)}
+.fail .step.w{background:var(--warnbg);border-color:var(--warn)}
+
+/* script */
+.prompt{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--panel);margin-bottom:10px}
+.prompt .when{font:600 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+.prompt q{quotes:none;font-size:15px}
+.prompt .why{font-size:13px;color:var(--mut);margin-top:6px}
+footer{margin-top:22px;font-size:12.5px;color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Caller Match IVR</h1>
+    <div class="sub">A homeowner keys the ID from their letter. The line matches them to the record, and the agent sees it before saying hello.</div>
+  </div>
+  <div class="sub mono">sample data &#183; fictional homeowners and lenders</div>
+</header>
+
+<nav aria-label="Sections">
+  <a href="#call" data-tab="call">Call it</a>
+  <a href="#odds" data-tab="odds">ID odds</a>
+  <a href="#flow" data-tab="flow">Call flow</a>
+  <a href="#script" data-tab="script">What callers hear</a>
+  <a href="#drops" data-tab="drops">Response by drop</a>
+</nav>
+
+<!-- ======================= CALL ======================= -->
+<section id="p-call" data-panel="call">
+  <div class="grid3">
+    <div class="card">
+      <h3>Letters in the mail</h3>
+      <div class="letters" id="letters"></div>
+      <h3>Try a mistake</h3>
+      <div class="tries">
+        <button type="button" data-try="typo">One wrong digit</button>
+        <button type="button" data-try="swap">Two digits swapped</button>
+        <button type="button" data-try="guess">A made-up number</button>
+      </div>
+      <div class="screen" aria-live="polite">
+        <div class="lbl" id="screenLbl">No call</div>
+        <div class="val" id="screenVal"></div>
+      </div>
+      <div class="keypad" id="keypad"></div>
+      <div class="row">
+        <button class="btn primary" type="button" id="dialBtn">Call the number on the letter</button>
+        <button class="btn" type="button" id="hangBtn" disabled>Hang up</button>
+      </div>
+      <p class="faint" style="font-size:12.5px;margin-top:10px">Your keyboard works too: digits, # or Enter to send, Backspace to fix.</p>
+    </div>
+
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><div class="k">Misses this call</div><div class="v" id="stMiss">0 / 3</div></div>
+        <div class="stat"><div class="k">Database lookups</div><div class="v" id="stLook">0</div></div>
+        <div class="stat"><div class="k">This phone, 24 h</div><div class="v" id="stPhone">0 / 6</div></div>
+      </div>
+      <h3>The call, as it happens</h3>
+      <div class="log" id="log" aria-live="polite"></div>
+    </div>
+
+    <div class="card agent agentcol">
+      <h3>Agent's screen</h3>
+      <div id="agent"></div>
+      <div class="row" id="agentBtns" hidden>
+        <button class="btn" type="button" id="ansBtn">Agent answers</button>
+        <button class="btn" type="button" id="noAnsBtn">Nobody picks up</button>
+      </div>
+      <div class="cb">
+        <h3>Callback list</h3>
+        <ul id="cbList" style="margin:0;padding-left:18px"><li class="faint" style="font-family:var(--sans)">Empty</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ODDS ======================= -->
+<section id="p-odds" data-panel="odds" hidden>
+  <div class="grid2">
+    <div class="card">
+      <h2>How often does a made-up number hit a real record?</h2>
+      <p class="mut">Letters mailed divided by possible IDs. A check digit does not change this: the scheme is public, so a guesser computes it for free.</p>
+      <label class="f" for="mailed">Letters mailed: <span class="mono" id="mailedOut"></span></label>
+      <input type="range" id="mailed" min="0" max="100" step="1" value="50">
+      <label class="f" for="digits">Random digits in the ID, before any check digit: <span class="mono" id="digitsOut"></span></label>
+      <input type="range" id="digits" min="5" max="10" step="1" value="6">
+      <div style="margin-top:16px" class="big" id="oddsOut"></div>
+      <div class="verdict" id="oddsVerdict"></div>
+      <p class="mut" style="margin-top:12px;font-size:13.5px">Letters already mailed keep the IDs printed on them. That is why a correct ID alone never reads anything aloud on this line: the ZIP of the property has to match too.</p>
+    </div>
+    <div class="card">
+      <h2>Check an ID as a caller would key it</h2>
+      <p class="mut">New drops print 8 random digits and one Damm check digit. Type any 9 digits; a typo is caught here, before the database is asked.</p>
+      <input type="text" id="idTest" inputmode="numeric" autocomplete="off" maxlength="11" value="412905339" aria-label="ID to check">
+      <div class="verdict" id="idVerdict"></div>
+      <h3 style="margin-top:18px">Tested against every mistake, not a sample</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Scheme</th><th class="n">Wrong digit</th><th class="n">Swapped pair</th></tr></thead>
+        <tbody>
+          <tr><td><b>Damm</b></td><td class="n c-ok">100%</td><td class="n c-ok">100%</td></tr>
+          <tr><td>Luhn</td><td class="n c-ok">100%</td><td class="n c-warn">97.78%</td></tr>
+        </tbody>
+      </table></div>
+      <p class="faint" style="font-size:12.5px;margin-top:8px">450,000 single-digit mistakes and 36,000 neighbour swaps across every 5-digit ID. Luhn misses 09 typed as 90 and back. From <span class="mono">04_mortgage_id.py --stats</span>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= FLOW ======================= -->
+<section id="p-flow" data-panel="flow" hidden>
+  <div class="flow">
+    <div class="step"><div class="n">1</div><h4>Greeting</h4><p>Says up front that this is an insurance agency, not the caller's mortgage lender.</p></div>
+    <div class="step"><div class="n">2</div><h4>Key the ID</h4><p>9 digits off the letter. Waits 10 seconds between digits; Twilio's default of 5 is short for someone reading a letter.</p></div>
+    <div class="step"><div class="n">3</div><h4>Check digit</h4><p>A typo is caught here and the caller is asked again. The database is never asked about a mistyped number.</p></div>
+    <div class="step"><div class="n">4</div><h4>Look up</h4><p>Is this ID on the list? Nothing from the record is spoken yet.</p></div>
+    <div class="step"><div class="n">5</div><h4>Key the ZIP</h4><p>Of the property. A correct ID alone never reads anything aloud.</p></div>
+    <div class="step okb"><div class="n">6</div><h4>Readback</h4><p>First name, lender on the recorded mortgage, year recorded, original amount in words. Never the address.</p></div>
+    <div class="step okb"><div class="n">7</div><h4>Agent + screen-pop</h4><p>The agent's phone shows the caller's number; the screen shows the full record and a prompt to ask today's balance.</p></div>
+    <div class="step"><div class="n">8</div><h4>Logged</h4><p>Every call is tied to its mail drop, so response rate per drop is one query.</p></div>
+  </div>
+  <div class="fail">
+    <div class="step"><div class="n">miss</div><h4>Every miss is counted</h4><p>Bad check digit, no record, silence, wrong ZIP. Under three on a call: asked again, kindly. Three on a call, or six from one phone in 24 hours: straight to a person.</p></div>
+    <div class="step w"><div class="n">unverified</div><h4>Agent, marked UNVERIFIED</h4><p>No loan details on the agent's screen. The agent verifies by hand or does not discuss the loan. The caller is never told they are locked out. If nobody picks up, they land on the callback list.</p></div>
+  </div>
+</section>
+
+<!-- ======================= SCRIPT ======================= -->
+<section id="p-script" data-panel="script" hidden>
+  <p class="mut">Every line here is the exact string the phone line speaks. The build checks that this page and the code never drift apart.</p>
+  <div id="scriptList"></div>
+</section>
+
+<!-- ======================= DROPS ======================= -->
+<section id="p-drops" data-panel="drops" hidden>
+  <div class="card">
+    <h2>Response by mail drop</h2>
+    <p class="mut">Sample numbers. The real ones come from one database view, because every letter carries its drop and every verified call carries its letter.</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Drop</th><th>Mailed</th><th class="n">Pieces</th><th class="n">Calls</th><th class="n">Verified</th><th class="n">To agent unverified</th><th class="n">Callbacks</th><th class="n">Response</th></tr></thead>
+      <tbody id="dropRows"></tbody>
+    </table></div>
+    <p class="faint" style="font-size:12.5px;margin-top:10px">Response is verified callers divided by pieces mailed. A drop whose unverified share climbs is usually a print or list problem, not a caller problem: check one letter from that drop first.</p>
+  </div>
+</section>
+
+<footer>Sample data only. The phone line itself is <span class="mono">05_ivr_app.py</span>: Twilio webhooks, signed-request checks, 96 passing checks.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---- the same strings 05_ivr_app.py speaks ---- */
+var PROMPTS = {
+  greeting: "Thank you for calling about the mortgage protection letter you received. We are an insurance agency, not your mortgage lender. This call may be recorded.",
+  ask_id: "Please enter the {n} digit number printed on your letter.",
+  bad_check: "That number did not come through correctly. Please enter it again, slowly.",
+  no_record: "I could not find that number. Please check your letter and enter it again.",
+  empty: "I did not hear any numbers.",
+  ask_zip: "Thank you. To protect your information, please enter the five digit zip code of the property.",
+  zip_mismatch: "That zip code does not match our records. Please try once more.",
+  verified: "Thank you, {first}. Our records show a mortgage with {lender}, recorded in {year}, with an original amount of {amount} dollars. That is the amount at closing, so your balance today is likely lower. A licensed agent will be with you in a moment.",
+  to_agent: "Let me connect you with a licensed agent who can help.",
+  callback: "Our agents are all helping other callers right now. We have your number and will call you back today. Goodbye."
+};
+var ID_DIGITS = 9, MAX_CALL = 3, MAX_PHONE = 6;
+
+/* ---- fictional sample records, identical to 05's build_sample ---- */
+var RECORDS = [
+  {id:"412905339", first:"Maria", last:"Delgado", addr:"1418 Pecan Hollow Dr", city:"Round Rock", st:"TX", zip:"78664", lender:"Harbor Point Mortgage", amount:312000, rec:"2019-06-14", drop:"D2611-TX-A"},
+  {id:"778102643", first:"James", last:"Whitaker", addr:"77 Larkspur Ln", city:"Georgetown", st:"TX", zip:"78628", lender:"Cedar Valley Federal Credit Union", amount:248500, rec:"2016-03-02", drop:"D2611-TX-A"},
+  {id:"305549188", first:"Aisha", last:"Rahman", addr:"902 Canyon Wren Ct", city:"Cedar Park", st:"TX", zip:"78613", lender:"Bluebonnet Home Lending", amount:415750, rec:"2022-09-21", drop:"D2611-TX-A"},
+  {id:"620477199", first:"Tom", last:"O'Neill", addr:"3310 Mesa Verde Trl", city:"Leander", st:"TX", zip:"78641", lender:"Smith & Hale Bank", amount:189900, rec:"2012-11-08", drop:"D2611-TX-A"}
+];
+var THIS_YEAR = 2026;
+
+/* ---- Damm, same table as 04_mortgage_id.py ---- */
+var DAMM = [[0,3,1,7,5,9,8,6,4,2],[7,0,9,2,1,5,4,8,6,3],[4,2,0,6,8,7,1,3,5,9],[1,7,5,0,9,8,3,4,2,6],[6,1,2,3,0,4,5,9,7,8],[3,6,7,4,2,0,9,5,8,1],[5,8,6,9,7,2,0,1,3,4],[8,9,4,5,3,6,2,0,1,7],[9,4,3,8,6,1,7,2,0,5],[2,5,8,1,4,3,6,7,9,0]];
+function dammDigit(s){var i=0;for(var k=0;k<s.length;k++)i=DAMM[i][+s[k]];return String(i)}
+function dammOk(s){return /^\d{2,}$/.test(s)&&dammDigit(s)==="0"}
+
+/* ---- spoken numbers, same rules as 05's number_to_words ---- */
+var ONES="zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+var TENS="_ _ twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+function under1000(n){var w=[];if(n>=100){w.push(ONES[Math.floor(n/100)],"hundred");n%=100}
+  if(n>=20){w.push(TENS[Math.floor(n/10)]+(n%10?"-"+ONES[n%10]:""))}else if(n||!w.length){w.push(ONES[n])}return w.join(" ")}
+function words(n){if(n===0)return "zero";var parts=[],sizes=[[1e6,"million"],[1e3,"thousand"],[1,""]];
+  sizes.forEach(function(p){var c=Math.floor(n/p[0]);n%=p[0];if(c)parts.push((under1000(c)+" "+p[1]).trim())});return parts.join(" ")}
+function fill(t,o){return t.replace(/\{(\w+)\}/g,function(_,k){return o[k]})}
+function group(id){return id.replace(/(\d{3})(?=\d)/g,"$& ").trim()}
+function fmt(n){return Number(n).toLocaleString("en-US")}
+
+/* ---- tabs ---- */
+var TABS=["call","odds","flow","script","drops"];
+function show(){var h=(location.hash||"#call").slice(1);if(TABS.indexOf(h)<0)h="call";
+  document.querySelectorAll("[data-panel]").forEach(function(p){p.hidden=p.getAttribute("data-panel")!==h});
+  document.querySelectorAll("nav a").forEach(function(a){if(a.getAttribute("data-tab")===h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
+window.addEventListener("hashchange",show);
+
+/* ---- call simulator ---- */
+var $=function(id){return document.getElementById(id)};
+var st={phase:"idle",buf:"",miss:0,look:0,phone:0,rec:null,calls:0,cb:[]};
+function say(text,cls){line("Phone line",text,"ivr "+(cls||""))}
+function line(who,text,cls,tag){var d=document.createElement("div");d.className="line "+(cls||"");
+  var w=document.createElement("div");w.className="who";var a=document.createElement("span");a.textContent=who;w.appendChild(a);
+  if(tag){var b=document.createElement("span");b.textContent=tag;w.appendChild(b)}d.appendChild(w);
+  var t=document.createElement("div");t.textContent=text;d.appendChild(t);$("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight}
+function stats(){$("stMiss").textContent=st.miss+" / "+MAX_CALL;$("stMiss").className="v"+(st.miss?" bad":"");
+  $("stLook").textContent=st.look;$("stPhone").textContent=st.phone+" / "+MAX_PHONE;$("stPhone").className="v"+(st.phone>=MAX_PHONE?" bad":"")}
+function screen(){var lbl={idle:"No call",id:"Keying the ID, "+ID_DIGITS+" digits",zip:"Keying the ZIP, 5 digits",agent:"With an agent",ended:"Call ended"}[st.phase]||"";
+  $("screenLbl").textContent=lbl;$("screenVal").textContent=st.phase==="id"?group(st.buf):st.buf;
+  document.querySelectorAll("#keypad button").forEach(function(b){b.disabled=!(st.phase==="id"||st.phase==="zip")});
+  $("dialBtn").disabled=!(st.phase==="idle"||st.phase==="ended");$("hangBtn").disabled=(st.phase==="idle"||st.phase==="ended")}
+
+function agentView(kind){var el=$("agent");el.textContent="";
+  var tag=document.createElement("span");tag.className="state";
+  if(kind==="idle"){tag.className+=" idle";tag.textContent="Waiting for a call";el.appendChild(tag);
+    var p=document.createElement("p");p.className="mut";p.textContent="When a caller verifies, their record appears here as the phone rings.";el.appendChild(p);return}
+  if(kind==="menu"){tag.className+=" menu";tag.textContent="Caller in the menu";el.appendChild(tag);
+    var p2=document.createElement("p");p2.className="mut";p2.textContent="Nothing to show until the ID and ZIP both match.";el.appendChild(p2);return}
+  if(kind==="ok"){var r=st.rec;tag.className+=" ok";tag.textContent="Verified caller";el.appendChild(tag);
+    var dl=document.createElement("dl");
+    [["Name",r.first+" "+r.last],["Property",r.addr+", "+r.city+", "+r.st+" "+r.zip],["Lender on recorded mortgage",r.lender],
+     ["Original loan amount (USD)",fmt(r.amount),"big"],["Recorded",r.rec+" ("+(THIS_YEAR-(+r.rec.slice(0,4)))+" years ago)"],
+     ["Letter",group(r.id)+" · drop "+r.drop]].forEach(function(x){var dt=document.createElement("dt");dt.textContent=x[0];
+      var dd=document.createElement("dd");if(x[2])dd.className=x[2];dd.textContent=x[1];dl.appendChild(dt);dl.appendChild(dd)});
+    el.appendChild(dl);var n=document.createElement("div");n.className="note ok";
+    n.textContent="Amount recorded at closing in "+r.rec.slice(0,4)+". Ask for today's balance before quoting.";el.appendChild(n);return}
+  if(kind==="warn"){tag.className+=" warn";tag.textContent="Unverified caller";el.appendChild(tag);
+    var n2=document.createElement("div");n2.className="note warn";
+    n2.textContent=st.rec?"The ID matched a record but the ZIP did not. Verify identity by hand before discussing any loan details.":"No record matched. Ask for the number on the letter.";
+    el.appendChild(n2)}}
+
+function startCall(){$("log").textContent="";st.calls++;st.buf="";st.miss=0;st.rec=null;
+  line("Call","Incoming call from (512) 555-0147","sys","call "+st.calls);
+  if(st.phone>=MAX_PHONE){toAgent("This phone has missed "+st.phone+" times in 24 hours. Menu skipped; the caller is not told why.");return}
+  say(PROMPTS.greeting);st.phase="id";say(fill(PROMPTS.ask_id,{n:ID_DIGITS}));agentView("menu");$("agentBtns").hidden=true;stats();screen()}
+function miss(kind,lead,next){st.miss++;st.phone++;stats();
+  if(st.miss>=MAX_CALL){toAgent("Third miss on this call.");return}
+  say(lead,"miss");say(next==="id"?fill(PROMPTS.ask_id,{n:ID_DIGITS}):PROMPTS.ask_zip)}
+function toAgent(why){line("System",why,"sys");say(PROMPTS.to_agent);st.phase="agent";agentView("warn");dialing()}
+function dialing(){line("System","Dialing the agent line. The agent's phone shows the caller's own number.","sys");$("agentBtns").hidden=false;screen()}
+function submit(){var keyed=st.buf;st.buf="";
+  if(st.phase==="id"){line("Caller",keyed?group(keyed):"(nothing pressed)","caller","keyed");
+    if(!keyed){miss("empty",PROMPTS.empty,"id");screen();return}
+    if(keyed.length!==ID_DIGITS||!dammOk(keyed)){line("System","Check digit failed. No database lookup.","sys");miss("check",PROMPTS.bad_check,"id");screen();return}
+    st.look++;stats();var r=RECORDS.filter(function(x){return x.id===keyed})[0];
+    if(!r){line("System","Valid check digit, so one lookup. No record.","sys");miss("none",PROMPTS.no_record,"id");screen();return}
+    st.rec=r;line("System","Record found. Nothing from it is spoken until the ZIP matches.","sys good");st.phase="zip";say(PROMPTS.ask_zip);screen();return}
+  if(st.phase==="zip"){line("Caller",keyed||"(nothing pressed)","caller","keyed");
+    if(!keyed){miss("empty",PROMPTS.empty,"zip");screen();return}
+    if(keyed!==st.rec.zip){miss("zip",PROMPTS.zip_mismatch,"zip");screen();return}
+    var r2=st.rec;say(fill(PROMPTS.verified,{first:r2.first,lender:r2.lender,year:r2.rec.slice(0,4),amount:words(r2.amount)}),"good");
+    st.phase="agent";agentView("ok");dialing()}}
+function press(k){if(!(st.phase==="id"||st.phase==="zip"))return;
+  if(k==="#"){submit();return}if(k==="*"){st.buf="";screen();return}
+  st.buf+=k;var need=st.phase==="id"?ID_DIGITS:5;screen();if(st.buf.length>=need)setTimeout(submit,150)}
+function hang(){line("Call","Caller hung up.","sys");st.phase="ended";$("agentBtns").hidden=true;screen();agentView("idle")}
+
+function buildKeypad(){var keys=[["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]];
+  keys.forEach(function(k){var b=document.createElement("button");b.type="button";b.textContent=k[0];
+    if(k[1]){var s=document.createElement("small");s.textContent=k[1];b.appendChild(s)}
+    b.setAttribute("aria-label",k[0]==="#"?"pound":k[0]==="*"?"star":k[0]);
+    b.addEventListener("click",function(){press(k[0])});$("keypad").appendChild(b)})}
+function buildLetters(){RECORDS.forEach(function(r){var d=document.createElement("div");d.className="letter";
+  var l=document.createElement("div");var nm=document.createElement("b");nm.textContent=r.first+" "+r.last;l.appendChild(nm);
+  var id=document.createElement("div");id.className="id";id.textContent=group(r.id)+"  ZIP "+r.zip;l.appendChild(id);d.appendChild(l);
+  var b=document.createElement("button");b.type="button";b.textContent="Key it";
+  b.addEventListener("click",function(){autoKey(st.phase==="zip"?r.zip:r.id)});d.appendChild(b);$("letters").appendChild(d)})}
+function autoKey(s){if(st.phase==="idle"||st.phase==="ended")startCall();if(!(st.phase==="id"||st.phase==="zip"))return;
+  st.buf="";var i=0;(function next(){if(i<s.length){press(s[i++]);if(i<s.length)setTimeout(next,70)}})()}
+function tryKind(kind){var id=RECORDS[1].id,s;
+  if(kind==="typo"){s=id.slice(0,3)+String((+id[3]+1)%10)+id.slice(4)}
+  else if(kind==="swap"){s=id.slice(0,4)+id[5]+id[4]+id.slice(6)}
+  else{var p=String(10000000+Math.floor(Math.random()*89999999));s=p+dammDigit(p)}
+  if(st.phase==="idle"||st.phase==="ended")startCall();
+  if(st.phase==="zip"){line("System","Mid-ZIP. Hang up and call again to try an ID mistake.","sys");return}
+  if(st.phase==="id")autoKey(s)}
+function renderCb(){var ul=$("cbList");ul.textContent="";if(!st.cb.length){var li=document.createElement("li");li.className="faint";li.style.fontFamily="var(--sans)";li.textContent="Empty";ul.appendChild(li);return}
+  st.cb.forEach(function(c){var li=document.createElement("li");li.textContent=c;ul.appendChild(li)})}
+
+$("dialBtn").addEventListener("click",startCall);
+$("hangBtn").addEventListener("click",hang);
+$("ansBtn").addEventListener("click",function(){line("System","Agent answered. Connected.","sys good");$("agentBtns").hidden=true;st.phase="ended";screen()});
+$("noAnsBtn").addEventListener("click",function(){say(PROMPTS.callback);st.cb.unshift("(512) 555-0147  "+(st.rec&&$("agent").textContent.indexOf("Verified")>=0?"verified":"unverified"));renderCb();$("agentBtns").hidden=true;st.phase="ended";screen()});
+document.querySelectorAll("[data-try]").forEach(function(b){b.addEventListener("click",function(){tryKind(b.getAttribute("data-try"))})});
+document.addEventListener("keydown",function(e){if(document.querySelector('[data-panel="call"]').hidden)return;
+  if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"))return;
+  if(/^[0-9*#]$/.test(e.key)){press(e.key);e.preventDefault()}else if(e.key==="Enter"){press("#");e.preventDefault()}
+  else if(e.key==="Backspace"&&(st.phase==="id"||st.phase==="zip")){st.buf=st.buf.slice(0,-1);screen();e.preventDefault()}});
+
+/* ---- odds ---- */
+function mailedFromSlider(v){return Math.round(Math.pow(10,3.7+v/100*2)/1000)*1000}
+function odds(){var m=mailedFromSlider(+$("mailed").value),d=+$("digits").value,space=Math.pow(10,d);
+  $("mailedOut").textContent=fmt(m);$("digitsOut").textContent=d+" ("+fmt(space)+" possible)";
+  if(m>space){$("oddsOut").textContent="Not possible";$("oddsVerdict").className="verdict c-bad";$("oddsVerdict").textContent="More letters than possible IDs.";return}
+  var one=Math.round(space/m);$("oddsOut").textContent="1 in "+fmt(one);
+  var v=$("oddsVerdict");if(one<200){v.className="verdict c-bad";v.textContent="A guesser finds real records quickly. The ZIP check is doing all the work."}
+  else if(one<2000){v.className="verdict c-warn";v.textContent="Findable with patience. Keep the ZIP check and the lockout."}
+  else{v.className="verdict c-ok";v.textContent="Guessing is impractical, and the ZIP check is still there behind it."}}
+function idCheck(){var raw=$("idTest").value.replace(/\D/g,""),v=$("idVerdict");
+  if(raw.length!==ID_DIGITS){v.className="verdict c-warn";v.textContent=raw.length+" of "+ID_DIGITS+" digits";return}
+  if(dammOk(raw)){v.className="verdict c-ok";v.textContent=group(raw)+" passes the check digit. Next stop: the database."}
+  else{v.className="verdict c-bad";v.textContent=group(raw)+" fails the check digit. Caught on the keypad; no lookup."}}
+$("mailed").addEventListener("input",odds);$("digits").addEventListener("input",odds);$("idTest").addEventListener("input",idCheck);
+(function(){var target=50000;for(var k=0;k<=100;k++){if(mailedFromSlider(k)>=target){$("mailed").value=k;break}}})();
+
+/* ---- script ---- */
+var SCRIPT=[["Every call, first","greeting","The caller is holding a letter about their mortgage. The first thing they hear says who is calling."],
+ ["Asking for the ID","ask_id","Ninth digit submits on its own. Pound works too."],
+ ["Typo caught by the check digit","bad_check","The database is not asked."],
+ ["Well-formed number, not on the list","no_record",""],
+ ["Nothing pressed","empty","Plays before the question repeats."],
+ ["ID found","ask_zip","Nothing personal has been said yet."],
+ ["ZIP does not match","zip_mismatch",""],
+ ["Verified","verified","First name, lender, year, original amount in words. Never the address, never the ID."],
+ ["Third miss, or a phone that keeps missing","to_agent","Every failure ends with a person. Nobody is told they are locked out."],
+ ["No agent picked up","callback","The number lands on the callback list."]];
+SCRIPT.forEach(function(s){var d=document.createElement("div");d.className="prompt";
+  var w=document.createElement("div");w.className="when";w.textContent=s[0];d.appendChild(w);
+  var q=document.createElement("q");q.textContent=fill(PROMPTS[s[1]],{n:ID_DIGITS,first:"{first}",lender:"{lender}",year:"{year}",amount:"{amount}"});d.appendChild(q);
+  if(s[2]){var y=document.createElement("div");y.className="why";y.textContent=s[2];d.appendChild(y)}$("scriptList").appendChild(d)});
+
+/* ---- drops (sample) ---- */
+var DROPS=[["D2610-TX-A","2026-10-05",50000,486,402,61,23],["D2610-TX-B","2026-10-19",50000,451,371,58,22],["D2611-TX-A","2026-11-02",50000,118,96,15,7]];
+DROPS.forEach(function(r){var tr=document.createElement("tr");
+  [r[0],r[1],fmt(r[2]),fmt(r[3]),fmt(r[4]),fmt(r[5]),fmt(r[6]),(100*r[4]/r[2]).toFixed(2)+"%"].forEach(function(v,i){var td=document.createElement("td");if(i>=2)td.className="n";td.textContent=v;tr.appendChild(td)});
+  $("dropRows").appendChild(tr)});
+
+buildKeypad();buildLetters();agentView("idle");stats();screen();odds();idCheck();show();
+})();
+</script>
+
+</body>
+</html>
